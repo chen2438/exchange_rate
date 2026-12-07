@@ -37,7 +37,7 @@ const elements = {
     rate1: document.getElementById('rate1'),
     rate2: document.getElementById('rate2'),
     rate3: document.getElementById('rate3'),
-    resultItems: document.querySelectorAll('.results-section .result-item:not(.main-result):not(.gbp-result)'),
+    resultItems: document.querySelectorAll('.quote-list .result-item'),
     gbpResult: document.getElementById('gbpResult'),
     gbpRateInfo: document.getElementById('gbpRateInfo'),
     gbpSuggestion: document.getElementById('gbpSuggestion'),
@@ -216,7 +216,6 @@ function updateRateDisplay() {
 function clearResults(placeholder = '—') {
     currentQuote = null;
     elements.copyBtn.disabled = true;
-    elements.copyBtn.textContent = '📋 复制结果';
     [elements.baseResult, elements.result1, elements.result2, elements.result3,
         elements.diff1, elements.diff2, elements.diff3].forEach(element => {
         element.textContent = placeholder;
@@ -227,7 +226,10 @@ function clearResults(placeholder = '—') {
         element.classList.remove('positive', 'negative');
     });
     elements.rateInfo.textContent = '';
-    elements.resultItems.forEach(item => item.classList.remove('highlighted'));
+    elements.resultItems.forEach(item => {
+        item.classList.remove('highlighted');
+        item.removeAttribute('aria-current');
+    });
 }
 
 function expireQuoteIfNeeded() {
@@ -277,7 +279,12 @@ function calculate() {
         const profitCents = Math.sign(profitNumerator) * Math.round(Math.abs(profitNumerator) / 1000);
         updateProfit(profits[index], profitCents / 100);
     });
-    elements.resultItems.forEach((item, index) => item.classList.toggle('highlighted', index === tier));
+    elements.resultItems.forEach((item, index) => {
+        const selected = index === tier;
+        item.classList.toggle('highlighted', selected);
+        if (selected) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+    });
 
     const rateLabel = currentRate.source === 'BOC'
         ? `中国银行${currentRate.rateType === 'cash' ? '现钞' : '现汇'}卖出价`
@@ -391,13 +398,13 @@ async function updateExchangeRate() {
         let message;
         let type = 'info';
         if (result.source === 'BOC') {
-            message = `✅ 使用中国银行${result.rateType === 'cash' ? '现钞' : '现汇'}卖出价计算`;
+            message = `使用中国银行${result.rateType === 'cash' ? '现钞' : '现汇'}卖出价计算`;
         } else if (result.source === 'CNY') {
             message = '当前选择人民币，无需汇率转换，直接按规则计算';
         } else {
             type = 'warning';
             const reason = result.bocFailed ? '中国银行汇率获取失败，已切换至备用数据源' : '该币种使用市场汇率';
-            message = `⚠️ ${reason}，报价倍率提高 0.01（1.06 → 1.07，1.05 → 1.06）`;
+            message = `${reason}，报价倍率提高 0.01（1.06 → 1.07，1.05 → 1.06）`;
         }
         showNotice(message, type);
         calculate();

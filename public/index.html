@@ -1,122 +1,106 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#edf1ee">
     <title>外币兑换计算器</title>
     <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-    <div class="container">
-        <header>
-            <h1>💱 外币兑换计算器</h1>
-            <p class="subtitle">实时汇率 · 精准计算</p>
+    <main class="container">
+        <header class="page-header">
+            <h1>外币兑换计算器</h1>
+            <p>输入外币金额，查看人民币收款报价和等值英镑。</p>
         </header>
 
-        <div class="calculator-card">
-            <div class="input-section">
-                <div class="currency-selector">
-                    <label for="currency">币种</label>
-                    <select id="currency" class="currency-select">
-                    </select>
-                </div>
-
-                <div class="amount-input">
-                    <label for="amount">金额</label>
-                    <div class="input-with-button">
-                        <input type="number" id="amount" class="amount-field" placeholder="请输入金额" value="" step="0.01"
-                            min="0">
-                        <button id="copyBtn" class="copy-btn" disabled>📋 复制结果</button>
+        <div class="workspace">
+            <section class="entry" aria-labelledby="entryHeading">
+                <h2 id="entryHeading">汇兑金额</h2>
+                <div class="input-section">
+                    <div class="field">
+                        <label for="currency">币种</label>
+                        <select id="currency" class="currency-select"></select>
                     </div>
-                </div>
-            </div>
-
-            <div class="notice-section" id="notice">
-                <div class="notice-content" role="status"></div>
-                <button type="button" class="retry-btn" id="retryBtn" hidden>重试汇率</button>
-            </div>
-
-            <div class="results-section">
-                <div class="result-item gbp-result">
-                    <div class="result-label">
-                        <span class="label-text">中间价等值英镑</span>
-                        <span class="rate-info" id="gbpRateInfo"></span>
-                    </div>
-                    <div class="result-row">
-                        <div class="result-value" id="gbpResult" role="status">£ 0.00</div>
-                        <div class="gbp-suggestion" id="gbpSuggestion">建议数额 £ 0.00</div>
+                    <div class="field">
+                        <label for="amount">金额</label>
+                        <input type="number" id="amount" class="amount-field" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
                     </div>
                 </div>
 
-                <div class="divider"></div>
+            </section>
 
-                <div class="result-item main-result">
-                    <div class="result-label">
-                        <span class="label-text">等值人民币</span>
-                        <span class="rate-info" id="rateInfo"></span>
-                    </div>
-                    <div class="rate-loading" id="loading" role="status">
-                        <div class="spinner" aria-hidden="true"></div>
-                        <span>正在获取人民币汇率…</span>
-                    </div>
-                    <div class="result-value" id="baseResult">¥ 0.00</div>
-                    <button type="button" class="retry-btn" id="refreshBtn" disabled>刷新汇率</button>
+            <section class="results-section" aria-labelledby="quoteHeading">
+                <header class="quote-header">
+                    <h2 id="quoteHeading">人民币收款报价</h2>
+                    <button type="button" class="copy-btn" id="copyBtn" disabled>复制结果</button>
+                </header>
+                <div class="notice-section" id="notice">
+                    <p class="notice-content" role="status"></p>
+                    <button type="button" class="quiet-btn retry-btn" id="retryBtn" hidden>重试汇率</button>
                 </div>
 
-                <div class="divider"></div>
-
-                <p class="tier-note">人民币基准金额四舍五入到分后再分档。达到 ¥100 或 ¥1,000 门槛时，分档优惠可能使建议收款额低于上一档。</p>
-
-                <div class="result-item">
-                    <div class="result-label">
-                        <span class="label-text">低于 ¥100</span>
-                                <span class="formula">人民币基准金额 × <span id="rate1">1.06</span> + 5</span>
-                    </div>
-                    <div class="result-row">
-                        <div class="result-value" id="result1">¥ 0.00</div>
-                        <div class="difference positive" id="diff1">+¥ 0.00</div>
-                        <div class="profit positive" id="profit1">综合利润 ¥ 0.00</div>
-                    </div>
+                <div class="quote-list">
+                    <article class="result-item" aria-labelledby="tier1">
+                        <div class="result-label">
+                            <h3 id="tier1">低于 ¥100</h3>
+                            <p class="formula">基准金额 × <span id="rate1">1.06</span> + ¥5</p>
+                        </div>
+                        <div class="result-row">
+                            <div class="result-value" id="result1">¥0.00</div>
+                            <div class="quote-detail"><span class="difference" id="diff1">¥0.00</span><span class="profit" id="profit1">综合利润 ¥0.00</span></div>
+                        </div>
+                        <span class="active-label" aria-hidden="true">适用档</span>
+                    </article>
+                    <article class="result-item" aria-labelledby="tier2">
+                        <div class="result-label">
+                            <h3 id="tier2">¥100 至低于 ¥1,000</h3>
+                            <p class="formula">基准金额 × <span id="rate2">1.06</span></p>
+                        </div>
+                        <div class="result-row">
+                            <div class="result-value" id="result2">¥0.00</div>
+                            <div class="quote-detail"><span class="difference" id="diff2">¥0.00</span><span class="profit" id="profit2">综合利润 ¥0.00</span></div>
+                        </div>
+                        <span class="active-label" aria-hidden="true">适用档</span>
+                    </article>
+                    <article class="result-item" aria-labelledby="tier3">
+                        <div class="result-label">
+                            <h3 id="tier3">¥1,000 及以上</h3>
+                            <p class="formula">基准金额 × <span id="rate3">1.05</span></p>
+                        </div>
+                        <div class="result-row">
+                            <div class="result-value" id="result3">¥0.00</div>
+                            <div class="quote-detail"><span class="difference" id="diff3">¥0.00</span><span class="profit" id="profit3">综合利润 ¥0.00</span></div>
+                        </div>
+                        <span class="active-label" aria-hidden="true">适用档</span>
+                    </article>
                 </div>
-
-                <div class="result-item">
-                    <div class="result-label">
-                        <span class="label-text">¥100 至低于 ¥1,000</span>
-                        <span class="formula">人民币基准金额 × <span id="rate2">1.06</span></span>
+                <p class="tier-note">按四舍五入到分的人民币基准金额分档。达到 ¥100 或 ¥1,000 时，分档优惠可能使收款额低于上一档。</p>
+            </section>
+            <section class="references" aria-label="汇率折算和来源">
+                <div class="conversion">
+                    <div class="conversion-heading">
+                        <h3>等值人民币</h3>
+                        <button type="button" class="quiet-btn" id="refreshBtn" disabled>刷新汇率</button>
                     </div>
-                    <div class="result-row">
-                        <div class="result-value" id="result2">¥ 0.00</div>
-                        <div class="difference positive" id="diff2">+¥ 0.00</div>
-                        <div class="profit positive" id="profit2">综合利润 ¥ 0.00</div>
-                    </div>
+                    <div class="result-value" id="baseResult">¥0.00</div>
+                    <div class="rate-loading" id="loading" role="status">正在获取人民币汇率…</div>
+                    <p class="rate-info" id="rateInfo"></p>
                 </div>
-
-                <div class="result-item">
-                    <div class="result-label">
-                        <span class="label-text">¥1,000 及以上</span>
-                        <span class="formula">人民币基准金额 × <span id="rate3">1.05</span></span>
-                    </div>
-                    <div class="result-row">
-                        <div class="result-value" id="result3">¥ 0.00</div>
-                        <div class="difference positive" id="diff3">+¥ 0.00</div>
-                        <div class="profit positive" id="profit3">综合利润 ¥ 0.00</div>
-                    </div>
+                <div class="conversion">
+                    <h3>等值英镑 <span class="market-label">中间价</span></h3>
+                    <div class="result-value" id="gbpResult" role="status">£0.00</div>
+                    <p class="rate-info" id="gbpRateInfo"></p>
+                    <p class="gbp-suggestion" id="gbpSuggestion"></p>
                 </div>
-            </div>
-
+                <footer class="rate-timestamps">
+                    <p id="updateTime" role="status"></p>
+                    <p id="checkedTime"></p>
+                </footer>
+            </section>
         </div>
-
-        <footer>
-            <p>数据来源：实时汇率API</p>
-            <p class="update-time" id="updateTime" role="status"></p>
-            <p class="update-time" id="checkedTime"></p>
-        </footer>
-    </div>
-
+    </main>
     <script src="/currencies.js"></script>
     <script src="/app.js"></script>
 </body>
-
 </html>
