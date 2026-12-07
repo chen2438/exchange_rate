@@ -45,14 +45,83 @@ const elements = {
     retryBtn: document.getElementById('retryBtn')
 };
 
+function currencyLabel(code, { name, region, flag, label }) {
+    return `${flag} ${region} - ${label ?? name} (${code})`;
+}
+
 function populateCurrencies() {
-    for (const [code, { name, region, flag, label }] of Object.entries(CURRENCIES)) {
+    for (const [code, currency] of Object.entries(CURRENCIES)) {
         const option = document.createElement('option');
         option.value = code;
-        option.textContent = `${flag} ${region} - ${label ?? name} (${code})`;
+        option.textContent = currencyLabel(code, currency);
         elements.currency.appendChild(option);
     }
     elements.currency.value = currentCurrency;
+}
+
+function setupCurrencySearch() {
+    const input = document.getElementById('currencySearch');
+    const list = document.getElementById('currencyMatches');
+    const status = document.getElementById('currencySearchStatus');
+    const normalize = value => value.normalize('NFKC').trim().toLowerCase();
+    const entries = Object.entries(CURRENCIES).map(([code, currency]) => {
+        const exactTerms = [code, currency.region, currency.name, ...(currency.aliases ?? [])].map(normalize);
+        // A short display label can match more than one currency, e.g. 里亚尔.
+        const terms = currency.label ? [...exactTerms, normalize(currency.label)] : exactTerms;
+        return { code, text: currencyLabel(code, currency), terms, exactTerms };
+    });
+
+    function clearSearch() {
+        input.value = '';
+        list.replaceChildren();
+        list.hidden = true;
+        status.textContent = '';
+    }
+
+    function choose(code) {
+        const changed = elements.currency.value !== code;
+        elements.currency.value = code;
+        clearSearch();
+        elements.currency.focus();
+        if (changed) elements.currency.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function renderMatches() {
+        const query = normalize(input.value);
+        const matches = query ? entries.filter(entry => entry.terms.some(term => term.includes(query))) : [];
+        const exact = matches.filter(entry => entry.exactTerms.includes(query));
+        const ordered = [...exact, ...matches.filter(entry => !exact.includes(entry))];
+        list.replaceChildren(...ordered.map(({ code, text }) => {
+            const item = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = text;
+            button.addEventListener('click', () => choose(code));
+            item.appendChild(button);
+            return item;
+        }));
+        list.hidden = !ordered.length;
+        status.textContent = ordered.length ? `找到 ${ordered.length} 个币种` : query ? '没有匹配的币种' : '';
+        return exact.length === 1 ? exact[0] : matches.length === 1 ? matches[0] : undefined;
+    }
+
+    input.addEventListener('input', event => {
+        if (!event.isComposing) renderMatches();
+    });
+    input.addEventListener('compositionend', renderMatches);
+    input.addEventListener('keydown', event => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Enter') {
+            const match = renderMatches();
+            if (match) {
+                event.preventDefault();
+                choose(match.code);
+            }
+        } else if (event.key === 'Escape') {
+            clearSearch();
+        }
+    });
+    elements.currency.addEventListener('change', clearSearch);
 }
 
 function formatUnitRate(rate) {
@@ -443,4 +512,5 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pageshow', expireQuoteIfNeeded);
 
 populateCurrencies();
+setupCurrencySearch();
 updateExchangeRate();

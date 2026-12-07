@@ -41,6 +41,54 @@ function setup(t, fetcher = async url => url.includes('/api/boc-rate/')
     return { w, el, amount, select, value, highlighted, copied };
 }
 
+test('search selects a currency by code, Chinese name or region and preserves the amount', async t => {
+    const calls = [];
+    const ui = setup(t, async url => {
+        const code = url.split('/').pop();
+        calls.push(code);
+        return url.includes('/api/') ? boc(code) : market(code);
+    });
+    await ui.w.initialUpdate;
+    ui.amount(50);
+    const search = ui.el('currencySearch');
+    for (const [query, code] of [[' ｅｕｒ ', 'EUR'], ['日本', 'JPY'], ['美元', 'USD'], ['印度尼西亚', 'IDR']]) {
+        search.value = query;
+        search.dispatchEvent(new ui.w.Event('input'));
+        assert.match(ui.el('currencyMatches').textContent, new RegExp(code));
+        search.dispatchEvent(new ui.w.KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+        assert.notEqual(ui.el('currency').value, code);
+        search.dispatchEvent(new ui.w.KeyboardEvent('keydown', { key: 'Enter' }));
+        await new Promise(setImmediate);
+        assert.equal(ui.el('currency').value, code);
+        assert.equal(ui.el('amount').value, '50');
+        assert.match(ui.el('rateInfo').textContent, new RegExp(code));
+        assert.equal(search.value, '');
+        assert.equal(ui.el('currencyMatches').hidden, true);
+    }
+    assert.ok(calls.includes('IDR'));
+});
+
+test('ambiguous search waits for a choice and missing results leave the currency alone', async t => {
+    const ui = setup(t);
+    await ui.w.initialUpdate;
+    const search = ui.el('currencySearch');
+    search.value = '里亚尔';
+    search.dispatchEvent(new ui.w.Event('input'));
+    const matches = ui.el('currencyMatches').querySelectorAll('button');
+    assert.equal(matches.length, 2);
+    search.dispatchEvent(new ui.w.KeyboardEvent('keydown', { key: 'Enter' }));
+    assert.equal(ui.el('currency').value, 'USD');
+    [...ui.el('currencyMatches').querySelectorAll('button')]
+        .find(button => button.textContent.includes('QAR')).click();
+    assert.equal(ui.el('currency').value, 'QAR');
+
+    search.value = '不存在的币种';
+    search.dispatchEvent(new ui.w.Event('input'));
+    assert.equal(ui.el('currencyMatches').hidden, true);
+    assert.equal(ui.el('currencySearchStatus').textContent, '没有匹配的币种');
+    assert.equal(ui.el('currency').value, 'QAR');
+});
+
 test('BOC quote boundaries, displayed multipliers and copied quote agree', async t => {
     const ui = setup(t, async url => url.includes('/api/') ? boc('USD', 1) : market());
     await ui.w.initialUpdate;
