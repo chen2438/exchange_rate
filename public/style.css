@@ -64,7 +64,7 @@ h3 { font-size: .9375rem; line-height: 1.4; font-weight: 700; }
 .input-section { display: grid; gap: 14px; margin: 21px 0; }
 .field { display: grid; gap: 5px; min-width: 0; }
 label { font-size: .8125rem; font-weight: 650; color: var(--muted); }
-.currency-select, .amount-field {
+.currency-select, .currency-search-input, .amount-field {
     display: block;
     width: 100%;
     min-width: 0;
@@ -78,6 +78,32 @@ label { font-size: .8125rem; font-weight: 650; color: var(--muted); }
 }
 
 .currency-select { cursor: pointer; text-overflow: ellipsis; }
+.currency-search-input { appearance: none; }
+.currency-search-status { color: var(--muted); font-size: .8125rem; }
+.currency-search-status:empty { display: none; }
+.currency-matches {
+    list-style: none;
+    margin: 0;
+    padding: 3px;
+    max-height: 12rem;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+.currency-matches li + li { border-top: 1px solid var(--line); }
+.currency-matches button {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.currency-matches button:hover { background: var(--canvas); }
+.currency-matches button:focus-visible { outline-offset: -2px; }
 .amount-field { font-variant-numeric: tabular-nums; }
 .amount-field::-webkit-inner-spin-button { appearance: none; }
 .amount-field[type="number"] { appearance: textfield; }

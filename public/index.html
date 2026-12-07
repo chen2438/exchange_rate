@@ -23,6 +23,12 @@
                         <label for="currency">币种</label>
                         <select id="currency" class="currency-select"></select>
                     </div>
+                    <div class="field currency-search">
+                        <label for="currencySearch">搜索币种</label>
+                        <input type="search" id="currencySearch" class="currency-search-input" placeholder="例如 USD、美国、美元" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-controls="currencyMatches">
+                        <p id="currencySearchStatus" class="currency-search-status" role="status"></p>
+                        <ul id="currencyMatches" class="currency-matches" aria-label="匹配的币种" hidden></ul>
+                    </div>
                     <div class="field">
                         <label for="amount">金额</label>
                         <input type="number" id="amount" class="amount-field" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
