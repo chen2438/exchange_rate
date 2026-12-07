@@ -20,6 +20,10 @@
     {
       "src": "public/currencies.js",
       "use": "@vercel/static"
+    },
+    {
+      "src": "public/favicon.ico",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
@@ -28,7 +32,7 @@
       "dest": "/server.js"
     },
     {
-      "src": "/(index\\.html|app\\.js|style\\.css|currencies\\.js)",
+      "src": "/(index\\.html|app\\.js|style\\.css|currencies\\.js|favicon\\.ico)",
       "dest": "/public/$1"
     },
     {
